@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Java Concepts Quiz (Shuffled)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f9;
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+
+    <!-- Quiz Wrapper -->
+    <div class="max-w-4xl mx-auto bg-white shadow-xl rounded-xl p-6 sm:p-10">
+
+        <!-- Header -->
+        <header class="text-center mb-6 border-b pb-4">
+            <h1 class="text-4xl font-extrabold text-indigo-700">Java Concepts Shuffled Quiz</h1>
+            <p class="text-lg text-gray-500 mt-2">Questions shuffled! Attempt the quiz and see your score instantly.</p>
+        </header>
+
+        <!-- Score Summary Box (Hidden initially) -->
+        <div id="score-summary" class="hidden my-6 p-4 rounded-lg bg-green-50 border border-green-300">
+            <h2 class="text-2xl font-bold text-center text-green-700">Quiz Complete!</h2>
+            <p class="text-xl text-center mt-2 text-gray-700">Your Score: <span id="final-score" class="font-extrabold text-3xl text-indigo-700"></span></p>
+        </div>
+
+        <!-- Quiz Form Container -->
+        <form id="quiz-form" onsubmit="checkAnswers(event)" class="space-y-6">
+            <div id="quiz-container">
+                <!-- Questions will be dynamically inserted here -->
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="pt-6 border-t flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4">
+                <button type="submit" id="submit-button" class="px-8 py-3 bg-indigo-600 text-white font-bold text-lg rounded-xl shadow-lg hover:bg-indigo-700 transition duration-200 focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:ring-opacity-50">
+                    Check My Answers
+                </button>
+                <button type="button" onclick="resetQuiz()" class="px-8 py-3 bg-yellow-500 text-white font-bold text-lg rounded-xl shadow-lg hover:bg-yellow-600 transition duration-200 focus:outline-none focus:ring-4 focus:ring-yellow-500 focus:ring-opacity-50">
+                    Start New Quiz
+                </button>
+            </div>
+        </form>
+        
+        <!-- Footer Attribution (Visible and styled) -->
+        <footer class="text-center mt-8 pt-4 border-t border-gray-100">
+            <p class="text-sm text-gray-500">Created by <span class="font-semibold text-indigo-600">CHIKA, Jnr Developer (self-taught)</span></p>
+        </footer>
+    </div>
+
+    <script>
+        // Data structure containing all 50 questions and their correct answers.
+        const quizData = [
+            { id: 1, q: "Which keyword is used to define a class in Java?", a: "class" },
+            { id: 2, q: "What is the default value of an `int` in Java?", a: "0" },
+            { id: 3, q: "Which method is the entry point for a Java program?", a: "main" },
+            { id: 4, q: "What keyword is used to create a new object?", a: "new" },
+            { id: 5, q: "Which operator is used for assignment?", a: "=" },
+            { id: 6, q: "What keyword is used to inherit a class?", a: "extends" },
+            { id: 7, q: "Which keyword is used to refer to the current object?", a: "this" },
+            { id: 8, q: "Which keyword is used to stop a loop?", a: "break" },
+            { id: 9, q: "What is the default value of a boolean in Java?", a: "false" },
+            { id: 10, q: "Which data type is used to store characters?", a: "char" },
+            { id: 11, q: "Which package is imported by default in Java?", a: "java.lang" },
+            { id: 12, q: "What is the superclass of all classes in Java?", a: "Object" },
+            { id: 13, q: "Which keyword is used to make a variable constant?", a: "final" },
+            { id: 14, q: "Which keyword is used to define an interface?", a: "interface" },
+            { id: 15, q: "Which class is used to handle exceptions in Java?", a: "Exception" },
+            { id: 16, q: "Which keyword is used to throw an exception?", a: "throw" },
+            { id: 17, q: "Which access modifier allows access from anywhere?", a: "public" },
+            { id: 18, q: "What is the process of defining multiple methods with the same name but different parameters?", a: "Overloading" },
+            { id: 19, q: "What is the process of defining a method in a subclass that already exists in the superclass?", a: "Overriding" },
+            { id: 20, q: "Which OOP principle focuses on method overriding?", a: "Polymorphism" },
+            { id: 21, q: "Which OOP principle focuses on hiding internal details?", a: "Encapsulation" },
+            { id: 22, q: "Which OOP principle focuses on using the same interface for different implementations?", a: "Polymorphism" },
+            { id: 23, q: "Which keyword is used to call the parent class constructor from a subclass?", a: "super" },
+            { id: 24, q: "Which keyword is used to define an abstract class?", a: "abstract" },
+            { id: 25, q: "Which keyword is used to implement an interface?", a: "implements" },
+            { id: 26, q: "Which word best describes method overloading resolution at compile time?", a: "Static" },
+            { id: 27, q: "Which word best describes method overriding resolution at runtime?", a: "Dynamic" },
+            { id: 28, q: "Which type of class cannot be instantiated directly?", a: "Abstract" },
+            { id: 29, q: "What modifier makes a class unextendable?", a: "final" },
+            { id: 30, q: "Which collection class stores unique elements?", a: "Set" },
+            { id: 31, q: "Which collection class stores elements in key-value pairs?", a: "Map" },
+            { id: 32, q: "Which loop is guaranteed to run at least once?", a: "do-while" },
+            { id: 33, q: "Which keyword is used to check object type?", a: "instanceof" },
+            { id: 34, q: "Which class is used to read input from the console?", a: "Scanner" },
+            { id: 35, q: "Which class is used to write output to the console?", a: "System" },
+            { id: 36, q: "Which keyword is used to create an enumeration?", a: "enum" },
+            { id: 37, q: "Which wrapper class is used for an `int`?", a: "Integer" },
+            { id: 38, q: "Which wrapper class is used for `double`?", a: "Double" },
+            { id: 39, q: "Which keyword is used to exit from a method?", a: "return" },
+            
+            // New questions added below (IDs 40-50)
+            { id: 40, q: "Which keyword is used to achieve thread safety?", a: "synchronized" },
+            { id: 41, q: "What is the primary use of the `transient` keyword?", a: "serialization" },
+            { id: 42, q: "Which memory area stores class metadata and static variables?", a: "Method Area" },
+            { id: 43, q: "Which class is used for creating immutable sequence of characters?", a: "String" },
+            { id: 44, q: "What is the mechanism for defining constants and behavior without instance data?", a: "Interface" },
+            { id: 45, q: "Which type of variable is declared inside a method?", a: "Local Variable" },
+            { id: 46, q: "What is the process of automatically converting a primitive type to its corresponding wrapper class?", a: "Autoboxing" },
+            { id: 47, q: "What is the default access modifier for a class member if none is specified?", a: "Default" },
+            { id: 48, q: "Which keyword is used to skip the current iteration of a loop?", a: "continue" },
+            { id: 49, q: "Which method is called by the garbage collector before an object is destroyed?", a: "finalize" },
+            { id: 50, q: "What is the core characteristic of a class declared with the `abstract` keyword?", a: "Cannot be instantiated" }
+        ];
+
+        /** UTILITIES **/
+
+        // Fisher-Yates (Knuth) Shuffle Algorithm
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        /** QUIZ RENDERING (Now includes Shuffling) **/
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            // 1. SHUFFLE QUESTIONS before rendering
+            shuffleArray(quizData); 
+            
+            let html = '';
+
+            quizData.forEach(item => {
+                html += `
+                    <div id="q-${item.id}" class="bg-gray-50 p-4 rounded-lg shadow-sm border border-gray-200">
+                        <label for="ans-${item.id}" class="block text-base font-semibold text-gray-800 mb-2">
+                            ${item.q}
+                        </label>
+                        <input type="text" id="ans-${item.id}" name="ans-${item.id}"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 transition duration-150"
+                            placeholder="Enter your answer...">
+                        <div id="feedback-${item.id}" class="mt-2 text-sm font-medium" role="status"></div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        /** QUIZ LOGIC **/
+
+        /**
+         * Resets the entire quiz state:
+         * 1. Re-renders new, shuffled questions.
+         * 2. Hides the score summary.
+         * 3. Re-enables the submit button.
+         */
+        function resetQuiz() {
+            // 1. Re-render questions (shuffles and creates new input fields)
+            renderQuiz(); 
+            
+            // 2. Hide score summary
+            document.getElementById('score-summary').classList.add('hidden');
+            
+            // 3. Reset submit button state
+            const submitButton = document.getElementById('submit-button');
+            submitButton.disabled = false;
+            submitButton.textContent = 'Check My Answers';
+            submitButton.classList.add('hover:bg-indigo-700', 'bg-indigo-600');
+            submitButton.classList.remove('bg-gray-500', 'cursor-not-allowed');
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        function checkAnswers(event) {
+            event.preventDefault();
+            let score = 0;
+            const totalQuestions = quizData.length;
+
+            quizData.forEach(item => {
+                const inputElement = document.getElementById(`ans-${item.id}`);
+                const feedbackElement = document.getElementById(`feedback-${item.id}`);
+                const questionElement = document.getElementById(`q-${item.id}`);
+
+                // Defensive check to ensure elements exist (from previous fix)
+                if (!inputElement || !feedbackElement || !questionElement) {
+                    console.error(`Quiz submission error: Missing required element for question ID ${item.id}.`);
+                    return; 
+                }
+
+                // Clean and normalize the user input and the correct answer
+                const userAnswer = inputElement.value.trim().toLowerCase();
+                const correctAnswer = item.a.trim().toLowerCase();
+
+                // Reset styles
+                questionElement.classList.remove('border-green-400', 'border-red-400', 'bg-green-50', 'bg-red-50');
+
+                if (userAnswer === correctAnswer.toLowerCase()) {
+                    score++;
+                    feedbackElement.innerHTML = '<span class="text-green-600">Correct!</span>';
+                    questionElement.classList.add('border-green-400', 'bg-green-50');
+                } else {
+                    feedbackElement.innerHTML = `<span class="text-red-600">Incorrect.</span> The correct answer is: <span class="text-gray-900 font-bold">${item.a}</span>`;
+                    questionElement.classList.add('border-red-400', 'bg-red-50');
+                }
+
+                // Make input read-only after checking
+                inputElement.readOnly = true;
+                inputElement.classList.add('bg-gray-100');
+            });
+
+            // Update and show the score summary
+            document.getElementById('final-score').textContent = `${score} / ${totalQuestions}`;
+            document.getElementById('score-summary').classList.remove('hidden');
+            
+            // Disable the submit button after one submission
+            const submitButton = document.getElementById('submit-button');
+            submitButton.disabled = true;
+            submitButton.textContent = 'Answers Checked!';
+            submitButton.classList.remove('hover:bg-indigo-700', 'bg-indigo-600');
+            submitButton.classList.add('bg-gray-500', 'cursor-not-allowed');
+
+            // Scroll to the top to show the score summary
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Render the quiz when the page loads
+        window.onload = () => {
+            renderQuiz();
+        };
+    </script>
+</body>
+</html>
